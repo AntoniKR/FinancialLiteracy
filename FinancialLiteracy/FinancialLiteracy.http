@@ -1,0 +1,6 @@
+@FinancialLiteracy_HostAddress = http://localhost:5090
+
+GET {{FinancialLiteracy_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
