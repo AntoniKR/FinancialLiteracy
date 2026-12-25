@@ -1,4 +1,8 @@
 using FinancialLiteracy.Data;
+using FinancialLiteracy.Models;
+using FinancialLiteracy.Services;
+using FinancialLiteracy.Services.Auth;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using System.Text;
@@ -21,6 +25,8 @@ namespace FinancialLiteracy
             builder.Services.AddDbContext<FinancialDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
+            builder.Services.AddScoped<IAuthService, AuthService>();
+            builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 
             var app = builder.Build();
 

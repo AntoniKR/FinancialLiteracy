@@ -1,0 +1,10 @@
+﻿using FinancialLiteracy.DTOs.Auth;
+
+namespace FinancialLiteracy.Services
+{
+    public interface IAuthService
+    {
+        Task<UserResponse?> RegisterAsync(RegisterRequest request);
+        Task<LoginResponse?> LoginAsync(LoginRequest request);
+    }
+}
