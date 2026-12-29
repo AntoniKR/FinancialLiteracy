@@ -66,6 +66,9 @@ namespace FinancialLiteracy.Data
                 })
                 .IsUnique();
 
+            modelBuilder.Entity<Bank>()
+                .Property(b => b.Name)
+                .HasConversion<string>();
             modelBuilder.Entity<CashbackRule>()
                 .Property(c => c.Category)
                 .HasConversion<string>();
@@ -83,6 +86,10 @@ namespace FinancialLiteracy.Data
                 .WithMany()
                 .HasForeignKey(i => i.IncomeCategoryId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Bank>()
+                .HasIndex(b => new { b.UserId, b.Name })
+                .IsUnique();
 
         }
 

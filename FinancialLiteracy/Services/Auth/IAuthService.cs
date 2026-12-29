@@ -1,6 +1,6 @@
 ﻿using FinancialLiteracy.DTOs.Auth;
 
-namespace FinancialLiteracy.Services
+namespace FinancialLiteracy.Services.Auth
 {
     public interface IAuthService
     {

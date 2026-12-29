@@ -1,5 +1,5 @@
 ﻿using FinancialLiteracy.DTOs.Auth;
-using FinancialLiteracy.Services;
+using FinancialLiteracy.Services.Auth;
 using FinancialLiteracy.Services.JWT;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
