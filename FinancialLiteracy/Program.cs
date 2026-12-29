@@ -1,11 +1,16 @@
 using FinancialLiteracy.Data;
 using FinancialLiteracy.Models;
+using FinancialLiteracy.Options;
 using FinancialLiteracy.Services;
 using FinancialLiteracy.Services.Auth;
+using FinancialLiteracy.Services.JWT;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using System.Text;
+using Microsoft.IdentityModel.JsonWebTokens;
+using System.Security.Claims;
 
 namespace FinancialLiteracy
 {
@@ -27,6 +32,61 @@ namespace FinancialLiteracy
             builder.Services.AddOpenApi();
             builder.Services.AddScoped<IAuthService, AuthService>();
             builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
+            builder.Services.AddSingleton<IJwtService, JwtService>();
+
+
+
+            builder.Services.Configure<JwtOptions>(
+                builder.Configuration.GetSection("Jwt"));
+
+            // Создаем настройки JWT и ключа для использования токена JWT
+            var jwtOptions = builder.Configuration
+                .GetRequiredSection("Jwt")
+                .Get<JwtOptions>() ?? throw new Exception("Не получилось найти настроки");
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.Key));
+
+            builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+                .AddJwtBearer(options =>
+                {
+                    options.TokenValidationParameters = new TokenValidationParameters
+                    {
+                        ValidateIssuer = true,
+                        ValidIssuer = jwtOptions.Issuer,
+                        ValidateAudience = true,
+                        ValidAudience = jwtOptions.Audience,
+                        ValidateLifetime = true,
+                        ValidateIssuerSigningKey = true, 
+                        IssuerSigningKey = key,
+                        ClockSkew = TimeSpan.Zero,
+                    };
+                    options.MapInboundClaims = false;
+
+                    options.Events = new JwtBearerEvents
+                    {
+                        OnTokenValidated = async context =>
+                        {
+                            var authService = context.HttpContext
+                            .RequestServices
+                            .GetRequiredService<IAuthService>(); // Получение сервиса 
+
+                            if(!Guid.TryParse((context.Principal?
+                                .FindFirstValue(JwtRegisteredClaimNames.Sub)), 
+                                out var userId))
+                            {
+                                context.Fail("Invalid user ID");
+                                return;
+
+                            }
+                            if(!await authService.UserExistsAsync(userId))
+                            {
+                                context.Fail("User not found");
+                                return;
+                            }
+                               
+                        }
+                    };
+                });
+
 
             var app = builder.Build();
 
@@ -37,7 +97,7 @@ namespace FinancialLiteracy
             }
 
             app.UseHttpsRedirection();
-
+            app.UseAuthentication();
             app.UseAuthorization();
 
 

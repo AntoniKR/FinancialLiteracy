@@ -9,9 +9,23 @@ POST {{FinancialLiteracy_HostAddress}}/api/auth/register
 Content-Type: application/json
 
 {
-  "email": "anton@gmail.com",
-  "password": "mypassword",
+  "email": "anton1@gmail.com",
+  "password": "mypassword1",
   "name": "Anton"
 }
 
+###
+
+POST {{FinancialLiteracy_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "anton1@gmail.com",
+  "password": "mypassword1"
+}
+
+###
+
+GET {{FinancialLiteracy_HostAddress}}/api/auth/me
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyMTQ3NjNiNS0zMjI3LTQ5YTQtYjcyMi1iNGJjYTk4NDBhZDUiLCJqdGkiOiJiZDA2MTU2MS00NjU3LTRjZWYtOWE3My1lZThiN2MzOThjMGQiLCJleHAiOjE3OTg1MjgzNzcsImlzcyI6IkZpbmFuY2lhbExpdCIsImF1ZCI6IkZpbmFuY2lhbExpdC5XZWIifQ.FoBfijcZyiVThqnj2a4hWGNUs8Lv6XapqviSyCnoaLc
 ###

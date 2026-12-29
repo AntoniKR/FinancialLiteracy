@@ -6,5 +6,7 @@ namespace FinancialLiteracy.Services
     {
         Task<UserResponse?> RegisterAsync(RegisterRequest request);
         Task<LoginResponse?> LoginAsync(LoginRequest request);
+        Task<UserResponse?> GetCurrentUserAsync(Guid userId);
+        Task<bool> UserExistsAsync(Guid userId);
     }
 }

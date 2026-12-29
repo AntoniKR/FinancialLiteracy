@@ -1,6 +1,7 @@
 ﻿using FinancialLiteracy.Data;
 using FinancialLiteracy.DTOs.Auth;
 using FinancialLiteracy.Models;
+using FinancialLiteracy.Services.JWT;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,11 +11,13 @@ namespace FinancialLiteracy.Services.Auth
     {
         private readonly FinancialDbContext _db;
         private readonly IPasswordHasher<User> _hasher;
+        private readonly IJwtService _jwtService;
 
-        public AuthService(IPasswordHasher<User> hasher, FinancialDbContext db)
+        public AuthService(IPasswordHasher<User> hasher, FinancialDbContext db, IJwtService jwtService)
         {
             _hasher = hasher;
             _db = db;
+            _jwtService = jwtService;
         }
 
         public async Task<UserResponse?> RegisterAsync(RegisterRequest request)
@@ -50,13 +53,38 @@ namespace FinancialLiteracy.Services.Auth
             if (result == PasswordVerificationResult.Failed)
                 return null;
 
-            return new LoginResponse("123", new DateTimeOffset());
+            return _jwtService.GenerateToken(user.Id);
         }
+        public async Task<UserResponse?> GetCurrentUserAsync(Guid userId)
+        {
+            var user = await _db.Users
+                .Where(u => u.Id == userId)
+                .Select(u => new UserResponse
+                (
+                    u.Id,
+                    u.Email,
+                    u.Name
+                ))
+                .FirstOrDefaultAsync();               
+
+            return user;    // Даже если юзер null, будет null
+        }
+        public async Task<bool> UserExistsAsync(Guid userId)
+        {
+            return await _db.Users.AnyAsync(u => u.Id == userId);
+        }
+
+
+
+
+
+
 
         private static UserResponse ToResponse(User user) => new
             (user.Id,
              user.Email,
              user.Name);
+
 
     }
 }
