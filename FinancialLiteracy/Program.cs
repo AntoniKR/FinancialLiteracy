@@ -1,7 +1,6 @@
 using FinancialLiteracy.Data;
 using FinancialLiteracy.Models;
 using FinancialLiteracy.Options;
-using FinancialLiteracy.Services;
 using FinancialLiteracy.Services.Auth;
 using FinancialLiteracy.Services.JWT;
 using Microsoft.AspNetCore.Identity;
@@ -11,6 +10,9 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using System.Text;
 using Microsoft.IdentityModel.JsonWebTokens;
 using System.Security.Claims;
+using FinancialLiteracy.Services.CurrentUser;
+using FinancialLiteracy.Services.Banks;
+using System.Text.Json.Serialization;
 
 namespace FinancialLiteracy
 {
@@ -24,7 +26,12 @@ namespace FinancialLiteracy
 
             // Add services to the container.
 
-            builder.Services.AddControllers();
+            builder.Services.AddControllers()
+                .AddJsonOptions(options =>
+                {
+                    options.JsonSerializerOptions.Converters.Add(
+                        new JsonStringEnumConverter(allowIntegerValues: false));
+                });
 
 
             builder.Services.AddDbContext<FinancialDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -33,9 +40,10 @@ namespace FinancialLiteracy
             builder.Services.AddScoped<IAuthService, AuthService>();
             builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
             builder.Services.AddSingleton<IJwtService, JwtService>();
+            builder.Services.AddScoped<IBankService, BankService>();
+            builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
-
-
+            builder.Services.AddHttpContextAccessor();
             builder.Services.Configure<JwtOptions>(
                 builder.Configuration.GetSection("Jwt"));
 

@@ -1,11 +1,8 @@
 ﻿using FinancialLiteracy.DTOs.Auth;
 using FinancialLiteracy.Services.Auth;
-using FinancialLiteracy.Services.JWT;
+using FinancialLiteracy.Services.CurrentUser;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
 
 namespace FinancialLiteracy.Controllers
 {
@@ -14,10 +11,12 @@ namespace FinancialLiteracy.Controllers
     public class AuthController : ControllerBase
     {
         private readonly IAuthService _authService;
+        private readonly ICurrentUserService _currentUserService;
 
-        public AuthController(IAuthService authService)
+        public AuthController(IAuthService authService, ICurrentUserService currentUserService)
         {
             _authService = authService;
+            _currentUserService = currentUserService;
         }
         [HttpPost("register")]
         public async Task<ActionResult<UserResponse>> Register(RegisterRequest request)
@@ -36,15 +35,15 @@ namespace FinancialLiteracy.Controllers
         [HttpGet("me")]
         public async Task<ActionResult<UserResponse>> Me()
         {
-            if(Guid.TryParse(User.FindFirstValue(JwtRegisteredClaimNames.Sub), out var userId))
-            {
-                var userResponse = await _authService.GetCurrentUserAsync(userId);
-                return userResponse is null
-                    ? StatusCode(StatusCodes.Status401Unauthorized, userResponse)
-                    : Ok(userResponse);
-            }
+            var userId = _currentUserService.UserId;
 
-            return Unauthorized();
+            var userResponse = await _authService
+                .GetCurrentUserAsync(userId);
+
+            return userResponse is null
+                ? StatusCode(StatusCodes.Status401Unauthorized, userResponse)
+                : Ok(userResponse);
+
         }
         
 
